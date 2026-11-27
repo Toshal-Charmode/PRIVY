@@ -33,14 +33,14 @@ export function Sidebar({
           <div className="brand-meta">
             <div className="brand-title-line">
               <span className="brand-name">PRIVY</span>
-              <span className="brand-tag">STUDIO</span>
+              <span className="brand-tag">PRO</span>
             </div>
-            <span className="brand-sub">Client Privacy Engine</span>
+            <span className="brand-sub">Privacy Engine</span>
           </div>
         </div>
 
         <nav className="sidebar-nav" aria-label="Workspace navigation">
-          <span className="nav-group-label">WORKSPACE</span>
+          <span className="nav-group-label">STUDIO CONSOLE</span>
 
           <button
             type="button"
@@ -107,21 +107,21 @@ export function Sidebar({
       <div className="sidebar-footer">
         <div className="privacy-status-card glass-elevated">
           <div className="privacy-status-head">
-            <span className="pulse-dot" aria-hidden="true" />
-            <span className="privacy-status-title">LOCAL ISOLATION</span>
+            <span className="emerald-dot" aria-hidden="true" />
+            <span className="privacy-status-title">PRIVACY ENGINE</span>
             <LockIcon width={12} height={12} className="privacy-lock-icon" />
           </div>
           <p className="privacy-status-desc">
-            Zero external requests. All {ALL_ENTITY_TYPES.length} detectors and SHA-256 tokens stay in volatile memory.
+            Client-isolated runtime. All {ALL_ENTITY_TYPES.length} detectors and salted tokens operate solely in device memory.
           </p>
           <div className="privacy-status-metrics">
             <div className="status-kv">
-              <span className="kv-label">NETWORK</span>
-              <span className="kv-val">0 CALLS</span>
+              <span className="kv-label">RAM-ONLY</span>
+              <span className="kv-val">VOLATILE</span>
             </div>
             <div className="status-kv">
-              <span className="kv-label">STORAGE</span>
-              <span className="kv-val">RAM ONLY</span>
+              <span className="kv-label">NETWORK</span>
+              <span className="kv-val">0 CALLS</span>
             </div>
           </div>
         </div>

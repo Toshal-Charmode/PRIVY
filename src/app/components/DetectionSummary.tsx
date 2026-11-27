@@ -5,7 +5,6 @@ import { BarcodeIcon, EntityIcon, ShieldCheckIcon } from './Icons.tsx';
 interface DetectionSummaryProps {
   readonly counts: EntityCounts;
   readonly totalMatches: number;
-  readonly compact?: boolean;
 }
 
 const ENTITY_SHADES: Record<EntityType, string> = {
@@ -17,29 +16,67 @@ const ENTITY_SHADES: Record<EntityType, string> = {
   CREDIT_CARD: '#3F3F46',
 };
 
-export function DetectionSummary({ counts, totalMatches, compact = false }: DetectionSummaryProps) {
+export function DetectionSummary({ counts, totalMatches }: DetectionSummaryProps) {
+  // SVG circular gauge calculations (radius = 34, circumference = 2 * pi * 34 ≈ 213.6)
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const pct = totalMatches > 0 ? Math.min(100, totalMatches * 8) : 0;
+  const strokeDashoffset = circumference - (pct / 100) * circumference;
+
   return (
-    <section
-      id="overview-section"
-      className={`glass-panel analytics-panel${compact ? ' is-compact' : ''}`}
-      aria-label="Detection analytics"
-    >
+    <div className="intelligence-card glass-panel" aria-label="Detection analytics panel">
       <div className="panel-head-row">
         <div className="panel-title-cluster">
-          <BarcodeIcon width={15} height={15} className="muted-icon" />
-          <h2 className="panel-heading">Detection Analytics</h2>
-          <span className="pill-tag">{totalMatches} SIGNATURES</span>
+          <BarcodeIcon width={14} height={14} className="muted-icon" />
+          <h3 className="intelligence-card-title">Detection Analytics</h3>
+        </div>
+        <span className="pill-tag" data-testid="count-total">{totalMatches} SIGNATURES</span>
+      </div>
+
+      {/* Hero Circular Radial Ring Gauge + Summary */}
+      <div className="analytics-hero-row glass-subtle">
+        <div className="radial-gauge-wrap">
+          <svg className="radial-gauge-svg" width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+            <circle
+              className="radial-gauge-bg"
+              cx="40"
+              cy="40"
+              r={radius}
+              strokeWidth="5"
+              fill="none"
+            />
+            <circle
+              className="radial-gauge-fill"
+              cx="40"
+              cy="40"
+              r={radius}
+              strokeWidth="5"
+              fill="none"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              transform="rotate(-90 40 40)"
+            />
+          </svg>
+          <div className="radial-gauge-center">
+            <span className="radial-gauge-val">{totalMatches}</span>
+            <span className="radial-gauge-lbl">PII</span>
+          </div>
         </div>
 
-        <div className="spectrum-inline-meta">
-          <span className="meta-caption">
-            {totalMatches > 0 ? 'Live classification distribution' : 'Zero matches in buffer'}
+        <div className="radial-gauge-meta">
+          <span className="meta-headline">Signature Telemetry</span>
+          <span className="meta-sub">
+            {totalMatches > 0 ? `${totalMatches} sensitive elements verified locally` : 'Awaiting input stream'}
           </span>
+          <div className="mini-status-chip">
+            <span className="emerald-dot" aria-hidden="true" />
+            <span>Deterministic Regex + Luhn Mod-10</span>
+          </div>
         </div>
       </div>
 
-      {/* Monochrome Distribution Bar */}
-      <div className="spectrum-box glass-subtle">
+      {/* Monochrome Spectrum Bar */}
+      <div className="spectrum-strip-box">
         <div
           className="spectrum-bar"
           role="progressbar"
@@ -54,53 +91,30 @@ export function DetectionSummary({ counts, totalMatches, compact = false }: Dete
             ALL_ENTITY_TYPES.map((type) => {
               const count = counts[type];
               if (count === 0) return null;
-              const pct = (count / totalMatches) * 100;
+              const segPct = (count / totalMatches) * 100;
               return (
                 <div
                   key={type}
                   className="spectrum-segment"
-                  style={{ width: `${pct}%`, backgroundColor: ENTITY_SHADES[type] }}
-                  title={`${ENTITY_LABELS[type]}: ${count} (${pct.toFixed(1)}%)`}
+                  style={{ width: `${segPct}%`, backgroundColor: ENTITY_SHADES[type] }}
+                  title={`${ENTITY_LABELS[type]}: ${count} (${segPct.toFixed(1)}%)`}
                 />
               );
             })
           )}
         </div>
-
-        {totalMatches > 0 && (
-          <div className="spectrum-legend">
-            {ALL_ENTITY_TYPES.filter((type) => counts[type] > 0).map((type) => {
-              const count = counts[type];
-              const pct = Math.round((count / totalMatches) * 100);
-              return (
-                <span key={type} className="spectrum-legend-chip">
-                  <span
-                    className="spectrum-swatch"
-                    style={{ backgroundColor: ENTITY_SHADES[type] }}
-                    aria-hidden="true"
-                  />
-                  <span className="spectrum-name">{ENTITY_LABELS[type]}</span>
-                  <span className="spectrum-pct">{pct}%</span>
-                </span>
-              );
-            })}
-          </div>
-        )}
       </div>
 
-      {/* 6 Entities + Total Stat Grid */}
-      <div className="analytics-grid">
+      {/* 6 Entities Metric Cards Grid */}
+      <div className="analytics-mini-grid">
         <div className="stat-card stat-card-total glass-elevated">
           <div className="stat-card-top">
-            <span className="stat-label">TOTAL</span>
+            <span className="stat-label">TOTAL PII</span>
             <span className="stat-icon-box">
-              <ShieldCheckIcon width={13} height={13} />
+              <ShieldCheckIcon width={12} height={12} />
             </span>
           </div>
-          <div className="stat-value" data-testid="count-total">
-            {totalMatches}
-          </div>
-          <div className="stat-foot">Verified entities</div>
+          <div className="stat-value">{totalMatches}</div>
           <div className="stat-progress-track">
             <div
               className="stat-progress-fill"
@@ -117,14 +131,11 @@ export function DetectionSummary({ counts, totalMatches, compact = false }: Dete
               <div className="stat-card-top">
                 <span className="stat-label">{ENTITY_LABELS[type].toUpperCase()}</span>
                 <span className="stat-icon-box">
-                  <EntityIcon type={type} width={13} height={13} />
+                  <EntityIcon type={type} width={12} height={12} />
                 </span>
               </div>
               <div className="stat-value" data-testid={`count-${type}`}>
                 {value}
-              </div>
-              <div className="stat-foot">
-                {value > 0 ? `${Math.round(share)}% of total` : 'No matches'}
               </div>
               <div className="stat-progress-track">
                 <div
@@ -139,6 +150,6 @@ export function DetectionSummary({ counts, totalMatches, compact = false }: Dete
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

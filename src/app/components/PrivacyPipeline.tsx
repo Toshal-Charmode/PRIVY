@@ -18,92 +18,85 @@ interface PrivacyPipelineProps {
 export function PrivacyPipeline({ totalDetected, activeMode, hasInput }: PrivacyPipelineProps) {
   const modeShort =
     activeMode === RedactionMode.FULL_MASK
-      ? '[REDACTED]'
+      ? 'MASK'
       : activeMode === RedactionMode.PARTIAL_MASK
-        ? 'MASK_LAST_4'
-        : 'SHA256_TOKEN';
+        ? 'PARTIAL'
+        : 'PSEUDO';
 
   const stages = [
     {
       id: 'input',
       step: '01',
       label: 'INPUT',
-      detail: hasInput ? 'Stream Buffered' : 'Awaiting Input',
-      icon: <TerminalIcon width={14} height={14} />,
+      detail: hasInput ? 'Stream Active' : 'Standby',
+      icon: <TerminalIcon width={13} height={13} />,
       active: hasInput,
     },
     {
-      id: 'detection',
+      id: 'detect',
       step: '02',
-      label: 'DETECTION',
-      detail: '6 Rules + Luhn',
-      icon: <RadioIcon width={14} height={14} />,
+      label: 'DETECT',
+      detail: '6 Rules',
+      icon: <RadioIcon width={13} height={13} />,
       active: hasInput,
     },
     {
-      id: 'classification',
+      id: 'classify',
       step: '03',
-      label: 'CLASSIFICATION',
-      detail: `${totalDetected} Classified`,
-      icon: <LayersIcon width={14} height={14} />,
+      label: 'CLASSIFY',
+      detail: `${totalDetected} Isolated`,
+      icon: <LayersIcon width={13} height={13} />,
       active: totalDetected > 0,
     },
     {
-      id: 'sanitization',
+      id: 'sanitize',
       step: '04',
-      label: 'SANITIZATION',
+      label: 'SANITIZE',
       detail: modeShort,
-      icon: <SlidersIcon width={14} height={14} />,
+      icon: <SlidersIcon width={13} height={13} />,
       active: hasInput,
     },
     {
       id: 'output',
       step: '05',
       label: 'OUTPUT',
-      detail: hasInput ? 'Clean Buffer' : 'Standby',
-      icon: <CheckCircleIcon width={14} height={14} />,
+      detail: hasInput ? 'Clean Egress' : 'Ready',
+      icon: <CheckCircleIcon width={13} height={13} />,
       active: hasInput,
     },
   ];
 
   return (
-    <section className="glass-panel pipeline-panel" aria-label="Local privacy processing pipeline">
+    <div className="intelligence-card glass-panel" aria-label="Local privacy pipeline monitor">
       <div className="panel-head-row">
         <div className="panel-title-cluster">
-          <ShieldCheckIcon width={15} height={15} className="muted-icon" />
-          <h2 className="panel-heading">Privacy Pipeline</h2>
-          <span className="pill-tag">CLIENT PIPELINE</span>
+          <ShieldCheckIcon width={14} height={14} className="emerald-icon" />
+          <h3 className="intelligence-card-title">Privacy Pipeline</h3>
         </div>
         <span className={`live-state-pill${hasInput ? ' is-streaming' : ''}`}>
-          <span className="pulse-dot" aria-hidden="true" />
-          <span>{hasInput ? 'Processing Locally' : 'Engine Ready'}</span>
+          <span className="emerald-dot" aria-hidden="true" />
+          <span>{hasInput ? 'Streaming' : 'Ready'}</span>
         </span>
       </div>
 
-      <div className="pipeline-track" role="list">
-        {stages.map((stage, index) => (
-          <div key={stage.id} className="pipeline-stage-wrap" role="listitem">
-            <div className={`pipeline-node${stage.active ? ' is-active' : ''}`}>
-              <div className="pipeline-node-top">
-                <span className="pipeline-step">{stage.step}</span>
-                <span className="pipeline-icon">{stage.icon}</span>
+      <div className="pipeline-flow-list">
+        {stages.map((stage, idx) => (
+          <div key={stage.id} className="pipeline-flow-item">
+            <div className={`pipeline-step-pill${stage.active ? ' is-active' : ''}`}>
+              <div className="pipeline-step-left">
+                <span className="pipeline-step-icon">{stage.icon}</span>
+                <span className="pipeline-step-name">{stage.label}</span>
               </div>
-              <div className="pipeline-node-title">{stage.label}</div>
-              <div className="pipeline-node-sub">{stage.detail}</div>
+              <span className="pipeline-step-meta">{stage.detail}</span>
             </div>
-
-            {index < stages.length - 1 && (
-              <div
-                className={`pipeline-connector${hasInput ? ' is-flowing' : ''}`}
-                aria-hidden="true"
-              >
-                <span className="connector-beam" />
-                <ArrowRightIcon width={12} height={12} className="connector-arrow" />
+            {idx < stages.length - 1 && (
+              <div className="pipeline-flow-arrow" aria-hidden="true">
+                <ArrowRightIcon width={11} height={11} />
               </div>
             )}
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

@@ -61,25 +61,6 @@ async function copyTextToClipboard(text: string): Promise<void> {
   }
 }
 
-const VIEW_HEADERS: Record<WorkspaceNavSection, { readonly title: string; readonly subtitle: string }> = {
-  overview: {
-    title: 'Privacy Sanitization Studio',
-    subtitle: 'Intelligence in privacy. Precision in protection. Everything stays on your device.',
-  },
-  workspace: {
-    title: 'Sanitization Workspace',
-    subtitle: 'Real-time client-side detection, entity highlighting, and structured CSV sanitization.',
-  },
-  activity: {
-    title: 'Session Activity Log',
-    subtitle: 'Ephemeral in-memory flight recorder tracking actions and counts without raw PII.',
-  },
-  system: {
-    title: 'System Information',
-    subtitle: 'Client isolation architecture, deterministic rules, and salted SHA-256 specification.',
-  },
-};
-
 export function App() {
   const [inputText, setInputText] = useState<string>('');
   const [sourceType, setSourceType] = useState<InputSourceType>('text');
@@ -202,7 +183,7 @@ export function App() {
     setSourceType('text');
     setUploadedFileName(null);
     setFileError(null);
-    setActionFeedback(null);
+    setActionFeedback('Loaded synthetic sample dataset.');
     appendAuditEntry('Loaded synthetic sample text', mode, sampleCount);
   };
 
@@ -248,7 +229,7 @@ export function App() {
       setSourceType(detectedType);
       setUploadedFileName(file.name);
       setFileError(null);
-      setActionFeedback(null);
+      setActionFeedback(`Imported ${file.name} (${entityCount} matches).`);
       appendAuditEntry(`Uploaded ${detectedType.toUpperCase()} file (${file.name})`, mode, entityCount);
     } catch {
       setFileError(`Failed to read file "${file.name}". Please verify the file and try again.`);
@@ -280,7 +261,11 @@ export function App() {
     appendAuditEntry(`Downloaded ${filename}`, mode, sanitization.totalMatches);
   };
 
-  const headerCopy = VIEW_HEADERS[activeNav];
+  const handleManualSanitizeTrigger = () => {
+    setActionFeedback(`Sanitized ${sanitization.totalMatches} entities via ${mode}.`);
+    appendAuditEntry(`Executed ${mode} sanitization`, mode, sanitization.totalMatches);
+  };
+
   const hasInput = inputText.length > 0;
 
   return (
@@ -296,27 +281,24 @@ export function App() {
         />
 
         <main className="studio-main">
+          {/* Top Bar with Local Privacy Telemetry */}
           <header id="top-header" className="top-header glass-panel">
-            <div className="header-left">
-              <div className="header-eyebrow">
-                <span className="eyebrow-dot" aria-hidden="true" />
-                <span>PRIVY STUDIO</span>
-                <span className="eyebrow-sep">/</span>
-                <span>{activeNav.toUpperCase()}</span>
-              </div>
-              <h1 className="header-title">{headerCopy.title}</h1>
-              <p className="header-subtitle">{headerCopy.subtitle}</p>
+            <div className="header-breadcrumbs">
+              <span className="breadcrumb-dot" aria-hidden="true" />
+              <span className="breadcrumb-brand">PRIVY</span>
+              <span className="breadcrumb-sep">/</span>
+              <span className="breadcrumb-current">{activeNav.toUpperCase()}</span>
             </div>
 
-            <div className="header-right">
+            <div className="header-actions">
               <button
                 type="button"
                 className="status-pill"
                 onClick={() => setShowPrivacyDialog(true)}
                 title="View local privacy verification details"
               >
-                <LockIcon width={13} height={13} />
-                <span>Local Only • 0 Network Calls</span>
+                <span className="emerald-dot" aria-hidden="true" />
+                <span>100% Local • Zero Egress</span>
               </button>
 
               <span className="stat-pill" data-testid="session-indicator">
@@ -335,93 +317,131 @@ export function App() {
             </div>
           </header>
 
-          {activeNav === 'overview' && (
-            <div className="view-stack">
-              <PrivacyPipeline
-                totalDetected={sanitization.totalMatches}
-                activeMode={mode}
-                hasInput={hasInput}
-              />
-
-              <DetectionSummary
-                counts={sanitization.counts}
-                totalMatches={sanitization.totalMatches}
-              />
-
-              <div id="workspace-section" className="workspace-stack">
-                <ControlsBar mode={mode} onModeChange={handleModeChange} />
-
-                <InputWorkspace
-                  inputText={inputText}
-                  sourceType={sourceType}
-                  uploadedFileName={uploadedFileName}
-                  fileError={fileError}
-                  onTextChange={handleTextChange}
-                  onLoadSample={handleLoadSample}
-                  onClearInput={handleClearInput}
-                  onFileSelect={handleFileSelect}
-                />
-
-                <ComparisonWorkspace
-                  rawText={inputText}
-                  sanitizedText={sanitization.sanitizedText}
-                  matches={detectedMatches}
-                  sourceType={sourceType}
-                  actionFeedback={actionFeedback}
-                  onCopyOutput={handleCopyOutput}
-                  onDownloadTxt={() => handleDownload('txt')}
-                  onDownloadCsv={() => handleDownload('csv')}
-                />
+          {/* Large Impactful Hero Section */}
+          <section className="hero-banner glass-panel" aria-label="Privacy Sanitization Studio overview">
+            <div className="hero-left">
+              <div className="hero-eyebrow">
+                <span className="emerald-badge">ACTIVE CLIENT SHIELD</span>
+                <span className="eyebrow-text">FIPS 180-4 SHA-256 + LUHN MOD-10</span>
               </div>
+              <h1 className="hero-title">Privacy Sanitization Studio</h1>
+              <p className="hero-subtitle">Intelligence in privacy. Precision in protection.</p>
 
-              <ActivityLog entries={auditLog} onClearLog={() => setAuditLog([])} />
+              {/* Compact Glass Status Pills */}
+              <div className="hero-pills-row">
+                <span className="hero-pill">
+                  <span className="emerald-dot" aria-hidden="true" />
+                  <span>100% Local Processing</span>
+                </span>
+                <span className="hero-pill">
+                  <span className="emerald-dot" aria-hidden="true" />
+                  <span>Zero Data Transmission</span>
+                </span>
+                <span className="hero-pill">
+                  <span className="emerald-dot" aria-hidden="true" />
+                  <span>Memory Only</span>
+                </span>
+                <span className="hero-pill">
+                  <span className="emerald-dot" aria-hidden="true" />
+                  <span>No Persistent Storage</span>
+                </span>
+              </div>
             </div>
-          )}
 
-          {activeNav === 'workspace' && (
-            <div className="view-stack">
-              <div id="workspace-section" className="workspace-stack">
-                <ControlsBar mode={mode} onModeChange={handleModeChange} />
+            {/* Subtle Abstract Security Rings Visual on Right */}
+            <div className="hero-visual" aria-hidden="true">
+              <div className="security-rings">
+                <div className="ring ring-3" />
+                <div className="ring ring-2" />
+                <div className="ring ring-1" />
+                <div className="ring-core">
+                  <ShieldCheckIcon width={24} height={24} className="ring-shield-icon" />
+                </div>
+              </div>
+            </div>
+          </section>
 
-                <InputWorkspace
-                  inputText={inputText}
-                  sourceType={sourceType}
-                  uploadedFileName={uploadedFileName}
-                  fileError={fileError}
-                  onTextChange={handleTextChange}
-                  onLoadSample={handleLoadSample}
-                  onClearInput={handleClearInput}
-                  onFileSelect={handleFileSelect}
-                />
+          {/* Main 2-Column Split Layout */}
+          {(activeNav === 'overview' || activeNav === 'workspace') && (
+            <div className="workspace-columns-layout">
+              {/* LEFT — MAIN WORKSPACE */}
+              <div className="main-workspace-column">
+                <section className="glass-panel workspace-card" aria-label="Sanitization workspace and controls">
+                  <div className="panel-head-row">
+                    <div className="panel-title-cluster">
+                      <ShieldCheckIcon width={15} height={15} className="muted-icon" />
+                      <h2 className="panel-heading">Sanitization Workspace</h2>
+                    </div>
+                    <span className="pill-tag">MODE: {mode}</span>
+                  </div>
 
-                <ComparisonWorkspace
-                  rawText={inputText}
-                  sanitizedText={sanitization.sanitizedText}
-                  matches={detectedMatches}
-                  sourceType={sourceType}
-                  actionFeedback={actionFeedback}
-                  onCopyOutput={handleCopyOutput}
-                  onDownloadTxt={() => handleDownload('txt')}
-                  onDownloadCsv={() => handleDownload('csv')}
-                />
+                  {/* Sanitization Modes Selector */}
+                  <ControlsBar
+                    mode={mode}
+                    onModeChange={handleModeChange}
+                  />
+
+                  {/* Source Data Input Area */}
+                  <InputWorkspace
+                    inputText={inputText}
+                    sourceType={sourceType}
+                    uploadedFileName={uploadedFileName}
+                    fileError={fileError}
+                    onTextChange={handleTextChange}
+                    onLoadSample={handleLoadSample}
+                    onClearInput={handleClearInput}
+                    onFileSelect={handleFileSelect}
+                    onSanitizeClick={handleManualSanitizeTrigger}
+                    totalMatches={sanitization.totalMatches}
+                  />
+
+                  {/* Sanitized Output & Inspection Area */}
+                  <ComparisonWorkspace
+                    rawText={inputText}
+                    sanitizedText={sanitization.sanitizedText}
+                    matches={detectedMatches}
+                    sourceType={sourceType}
+                    actionFeedback={actionFeedback}
+                    onCopyOutput={handleCopyOutput}
+                    onDownloadTxt={() => handleDownload('txt')}
+                    onDownloadCsv={() => handleDownload('csv')}
+                  />
+                </section>
               </div>
 
-              <DetectionSummary
-                counts={sanitization.counts}
-                totalMatches={sanitization.totalMatches}
-                compact
-              />
+              {/* RIGHT — INTELLIGENCE PANEL */}
+              <aside className="intelligence-column" aria-label="Intelligence and telemetry panel">
+                {/* 1. Detection Analytics */}
+                <DetectionSummary
+                  counts={sanitization.counts}
+                  totalMatches={sanitization.totalMatches}
+                />
+
+                {/* 2. Privacy Pipeline */}
+                <PrivacyPipeline
+                  totalDetected={sanitization.totalMatches}
+                  activeMode={mode}
+                  hasInput={hasInput}
+                />
+
+                {/* 3. Activity Log */}
+                <ActivityLog
+                  entries={auditLog}
+                  onClearLog={() => setAuditLog([])}
+                  compact
+                />
+              </aside>
             </div>
           )}
 
           {activeNav === 'activity' && (
-            <div className="view-stack">
+            <div className="standalone-view-stack">
               <ActivityLog entries={auditLog} onClearLog={() => setAuditLog([])} />
             </div>
           )}
 
           {activeNav === 'system' && (
-            <div className="view-stack">
+            <div className="standalone-view-stack">
               <SystemInformation />
             </div>
           )}
@@ -442,8 +462,8 @@ export function App() {
           >
             <div className="modal-head">
               <div className="modal-title-group">
-                <ShieldCheckIcon width={18} height={18} />
-                <h2 id="privacy-modal-title">Client Isolation Guarantee</h2>
+                <ShieldCheckIcon width={18} height={18} className="emerald-icon" />
+                <h2 id="privacy-modal-title">Client-Side Isolation Guarantee</h2>
               </div>
               <button
                 type="button"
@@ -454,16 +474,16 @@ export function App() {
               </button>
             </div>
             <p className="modal-body-copy">
-              Your sensitive data never leaves your browser. Every pattern match, Luhn check, RFC 4180 CSV transform, and salted SHA-256 pseudonym executes in volatile client memory.
+              Your raw data never leaves your device. All regex classification, Luhn Mod-10 credit card checks, and salted SHA-256 pseudonym generation execute in volatile browser RAM.
             </p>
             <div className="modal-metrics">
               <div className="modal-metric-box glass-elevated">
-                <span className="kv-label">NETWORK REQUESTS</span>
-                <span className="modal-metric-val">0 Outbound</span>
+                <span className="kv-label">NETWORK EGRESS</span>
+                <span className="modal-metric-val">0 Calls</span>
               </div>
               <div className="modal-metric-box glass-elevated">
-                <span className="kv-label">PERSISTENT STORAGE</span>
-                <span className="modal-metric-val">Disabled</span>
+                <span className="kv-label">PERSISTENCE</span>
+                <span className="modal-metric-val">RAM Only</span>
               </div>
               <div className="modal-metric-box glass-elevated">
                 <span className="kv-label">SESSION TOKENS</span>

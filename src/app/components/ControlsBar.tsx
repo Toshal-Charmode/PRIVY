@@ -1,11 +1,12 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { RedactionMode } from '../../types.ts';
 import { MODE_DESCRIPTIONS, MODE_LABELS } from '../helpers.ts';
-import { SlidersIcon } from './Icons.tsx';
+import { LockIcon, ShieldCheckIcon, SlidersIcon } from './Icons.tsx';
 
 interface ControlsBarProps {
   readonly mode: RedactionMode;
   readonly onModeChange: (mode: RedactionMode) => void;
+  readonly onTriggerSanitize?: () => void;
 }
 
 const MODES: readonly RedactionMode[] = [
@@ -14,10 +15,10 @@ const MODES: readonly RedactionMode[] = [
   RedactionMode.PSEUDONYMIZE,
 ];
 
-const MODE_EXAMPLES: Record<RedactionMode, string> = {
+const MODE_PREVIEWS: Record<RedactionMode, string> = {
   [RedactionMode.FULL_MASK]: '[REDACTED]',
-  [RedactionMode.PARTIAL_MASK]: '•••• 0366',
-  [RedactionMode.PSEUDONYMIZE]: 'USER_01',
+  [RedactionMode.PARTIAL_MASK]: '•••• •••• •••• 0366',
+  [RedactionMode.PSEUDONYMIZE]: 'USER_01 • CARD_01',
 };
 
 export function ControlsBar({ mode, onModeChange }: ControlsBarProps) {
@@ -41,19 +42,22 @@ export function ControlsBar({ mode, onModeChange }: ControlsBarProps) {
   };
 
   return (
-    <section className="glass-panel controls-panel" aria-label="Sanitization mode selector">
-      <div className="panel-head-row">
-        <div className="panel-title-cluster">
-          <SlidersIcon width={15} height={15} className="muted-icon" />
-          <h2 className="panel-heading">Sanitization Strategy</h2>
-          <span className="pill-tag">{mode}</span>
-        </div>
-        <span className="meta-caption">Instant mode switching preserves original text</span>
+    <div className="mode-selector-container" aria-label="Sanitization mode selector">
+      <div className="section-subtitle-row">
+        <span className="section-tag">REDACTION PROTOCOL</span>
+        <span className="section-note">Select sanitization behavior</span>
       </div>
 
       <div className="strategy-grid" role="radiogroup" aria-label="Select redaction mode">
         {MODES.map((candidateMode, index) => {
           const isActive = mode === candidateMode;
+          const ModeIcon =
+            candidateMode === RedactionMode.FULL_MASK
+              ? ShieldCheckIcon
+              : candidateMode === RedactionMode.PARTIAL_MASK
+                ? SlidersIcon
+                : LockIcon;
+
           return (
             <button
               key={candidateMode}
@@ -64,19 +68,25 @@ export function ControlsBar({ mode, onModeChange }: ControlsBarProps) {
               role="radio"
               aria-checked={isActive}
               tabIndex={isActive ? 0 : -1}
-              className={`strategy-card${isActive ? ' is-selected' : ''}`}
+              className={`strategy-card glass-subtle${isActive ? ' is-selected' : ''}`}
               onClick={() => onModeChange(candidateMode)}
               onKeyDown={(event) => handleKeyDown(index, event)}
             >
               <div className="strategy-card-head">
-                <span className="strategy-title">{MODE_LABELS[candidateMode]}</span>
-                <code className="strategy-preview">{MODE_EXAMPLES[candidateMode]}</code>
+                <div className="strategy-title-wrap">
+                  <span className="strategy-icon-box">
+                    <ModeIcon width={13} height={13} />
+                  </span>
+                  <span className="strategy-title">{MODE_LABELS[candidateMode]}</span>
+                </div>
+                {isActive && <span className="active-pill">ACTIVE</span>}
               </div>
               <p className="strategy-desc">{MODE_DESCRIPTIONS[candidateMode]}</p>
+              <code className="strategy-preview">{MODE_PREVIEWS[candidateMode]}</code>
             </button>
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }
